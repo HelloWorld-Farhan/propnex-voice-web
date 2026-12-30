@@ -1,0 +1,258 @@
+.landing-root {
+  --font-landing: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  min-height: 100vh;
+  background: #000;
+  color: #fff;
+  font-family: var(--font-landing);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+/* ─── CSS Reveal System (replaces all GSAP ScrollTrigger reveals) ─── */
+/* Elements start in this state — CSS hides them BEFORE JS loads (no flash) */
+.landing-root .reveal,
+.landing-root .reveal-head,
+.landing-root .sol-card,
+.landing-root .gsap-card,
+.landing-root .how-card,
+.landing-root .how-head,
+.landing-root .cta-inner,
+.landing-root .cta-copy > * {
+  opacity: 0;
+  transform: translateY(24px);
+  /* Removed transition to avoid conflict with GSAP InteractiveCard transforms */
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Once IntersectionObserver adds .revealed, they stay visible FOREVER */
+.landing-root .reveal.revealed,
+.landing-root .reveal-head.revealed,
+.landing-root .sol-card.revealed,
+.landing-root .gsap-card.revealed,
+.landing-root .how-card.revealed,
+.landing-root .how-head.revealed,
+.landing-root .cta-inner.revealed,
+.landing-root .cta-copy > *.revealed {
+  opacity: 1;
+  transform: translateY(0);
+  animation: reveal-up 0.55s ease-out backwards;
+}
+
+/* Respect reduced-motion preference AND disable on mobile to prevent missing text bugs */
+@media (prefers-reduced-motion: reduce), (max-width: 768px) {
+  .landing-root .reveal,
+  .landing-root .reveal-head,
+  .landing-root .sol-card,
+  .landing-root .gsap-card,
+  .landing-root .how-card,
+  .landing-root .how-head,
+  .landing-root .cta-inner,
+  .landing-root .cta-copy > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* Pipe flow dash animation in HowItWorks */
+@keyframes pipe-dash {
+  to { stroke-dashoffset: -120; }
+}
+.pipe-flow {
+  animation: pipe-dash 2.4s linear infinite;
+}
+/* Pipe orb pulse */
+.pipe-orb {
+  animation: pulse-glow 1.8s ease-in-out infinite alternate;
+}
+
+.landing-root ::selection {
+  background: rgba(0, 210, 255, 0.35);
+  color: #fff;
+}
+
+.landing-root .gradient-text,
+.landing-root .brand-logo-text {
+  background: linear-gradient(105deg, #00d2ff 0%, #3b82f6 45%, #a855f7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.landing-root .glow-orb {
+  pointer-events: none;
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  opacity: 0.55;
+}
+
+.landing-root .card-glow {
+  transition: border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s ease;
+}
+
+.landing-root .card-glow:hover {
+  border-color: rgba(34, 211, 238, 0.35);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04),
+    0 20px 50px rgba(0, 0, 0, 0.45),
+    0 0 40px rgba(34, 211, 238, 0.08);
+  transform: translateY(-3px);
+}
+
+.landing-root .card-panel {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(
+    165deg,
+    rgba(255, 255, 255, 0.035) 0%,
+    rgba(15, 15, 19, 0.95) 40%
+  );
+  border-radius: 1rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 40px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.landing-root .card-interactive {
+  cursor: pointer;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.landing-root .card-interactive:hover {
+  border-color: rgba(34, 211, 238, 0.4);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 60px rgba(0, 0, 0, 0.5),
+    0 0 48px rgba(34, 211, 238, 0.1);
+}
+
+.landing-root .btn-primary {
+  background: linear-gradient(135deg, #00d2ff 0%, #3b82f6 50%, #7c3aed 100%);
+  color: #fff;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+}
+
+.landing-root .btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 40px rgba(59, 130, 246, 0.35);
+  opacity: 0.92;
+}
+
+.landing-root .btn-ghost {
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.25s ease, background 0.25s ease, transform 0.25s ease;
+}
+
+.landing-root .btn-ghost:hover {
+  border-color: rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.04);
+  transform: translateY(-1px);
+}
+
+.landing-root .section-edge {
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.landing-root .marquee-track {
+  display: flex;
+  width: max-content;
+  animation: landing-marquee 40s linear infinite;
+}
+
+.landing-root .testimonial-marquee {
+  display: flex;
+  width: max-content;
+  animation: landing-marquee 50s linear infinite;
+}
+
+.landing-root .testimonial-marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes landing-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.landing-root .bar-fill {
+  transform-origin: bottom;
+  transform: scaleY(0);
+}
+
+.landing-root .faq-answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s ease;
+}
+
+.landing-root .faq-answer.open {
+  grid-template-rows: 1fr;
+}
+
+.landing-root .faq-answer > div {
+  overflow: hidden;
+}
+
+.landing-root canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  pointer-events: none;
+}
+
+.landing-root .iso-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  transform: perspective(700px) rotateX(58deg) scale(1.35);
+  transform-origin: center 70%;
+  mask-image: radial-gradient(ellipse at center, black 20%, transparent 72%);
+}
+
+.landing-root .iso-pulse {
+  animation: isoPulse 2.4s linear infinite;
+}
+
+@keyframes isoPulse {
+  from {
+    stroke-dashoffset: 120;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes heroBar {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}

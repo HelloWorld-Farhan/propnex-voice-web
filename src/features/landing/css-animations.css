@@ -1,0 +1,384 @@
+/* ═══════════════════════════════════════════════════════════════
+   CSS Animation System – No WebGL, works everywhere
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ─── Shared keyframes ─── */
+@keyframes spin-slow    { to { transform: rotate(360deg); } }
+@keyframes spin-rev     { to { transform: rotate(-360deg); } }
+@keyframes pulse-scale  { 0%,100% { transform: scale(1); opacity:1; } 50% { transform: scale(1.1); opacity:.8; } }
+@keyframes pulse-glow   { 0%,100% { opacity:.6; } 50% { opacity:1; } }
+@keyframes hue-shift    { 0% { opacity: 0.85; } 100% { opacity: 1; } }
+@keyframes bar-rise     { from { transform: scaleY(0); opacity:0; } to { transform: scaleY(1); opacity:1; } }
+@keyframes bar-breathe  { 0%,100% { opacity:.75; } 50% { opacity:1; } }
+@keyframes globe-orbit  { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes globe-ping   { 0%,100% { transform: scale(1); opacity:1; } 50% { transform: scale(1.8); opacity:0; } }
+@keyframes cta-float    { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+@keyframes marquee-bg   { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+@keyframes particle     { 0% { transform: translateY(0) translateX(0); opacity:0; }
+                          20% { opacity:.8; }
+                          100% { transform: translateY(-120px) translateX(var(--tx,20px)); opacity:0; } }
+
+/* ═══════════════════════════════════════════════════════════════
+   PURE CSS 3D ORB REPLICA (NO WEBGL)
+   ═══════════════════════════════════════════════════════════════ */
+.css-aura-wrapper {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.css-aura-container {
+  position: absolute;
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+  transform: scale(1.5);
+}
+
+.aura-noise-overlay {
+  position: absolute;
+  inset: -50%;
+  background: url('data:image/svg+xml;utf8,<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><filter id="noiseFilter"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(%23noiseFilter)"/></svg>') no-repeat center / cover;
+  opacity: 0.08;
+  pointer-events: none;
+  /* Slow rotation only — translate/scale cause composite layer uploads */
+  animation: aura-drift 60s linear infinite;
+}
+@keyframes aura-drift {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.aura-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(40px);
+  will-change: transform;
+}
+
+@keyframes aura-spin-3d {
+  0% { transform: rotateX(15deg) rotateY(0deg); }
+  100% { transform: rotateX(15deg) rotateY(360deg); }
+}
+
+/* Slower, simpler animations — scale changes cause repaints, keep range minimal */
+.blob-1 { background: #38bdf8; opacity: 0.8; animation: aura-swirl-1 12s ease-in-out infinite; }
+.blob-2 { background: #818cf8; opacity: 0.7; animation: aura-swirl-2 18s ease-in-out infinite; }
+.blob-3 { background: #1d4ed8; opacity: 0.75; animation: aura-swirl-3 22s ease-in-out infinite; }
+
+@keyframes aura-swirl-1 {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(25px, -30px); }
+}
+@keyframes aura-swirl-2 {
+  0%, 100% { transform: translate(15px, -15px); }
+  50% { transform: translate(-25px, 20px); }
+}
+@keyframes aura-swirl-3 {
+  0%, 100% { transform: translate(-20px, 10px); }
+  50% { transform: translate(30px, -20px); }
+}
+
+.aura-center-glow {
+  position: absolute;
+  background: radial-gradient(circle, rgba(255,255,255,1) 0%, rgba(56,189,248,1) 40%, transparent 80%);
+  /* opacity-only pulse is the only GPU-safe way to animate brightness */
+  animation: aura-pulse-center 4s ease-in-out infinite alternate;
+}
+@keyframes aura-pulse-center {
+  0% { opacity: 0.75; }
+  100% { opacity: 1; }
+}
+
+.css-wireframe-scene {
+  position: absolute;
+  width: 100%; height: 100%;
+  perspective: 800px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.css-wireframe-globe {
+  position: relative;
+  transform-style: preserve-3d;
+}
+
+.css-wireframe-edge {
+  position: absolute;
+  top: 0; left: 0;
+  height: 1px; width: 1px; /* Set fixed width to prevent layout thrashing */
+  margin-top: -0.5px;
+  background: rgba(255, 255, 255, 1);
+  box-shadow: 0 0 6px #38bdf8, 0 0 12px #0284c7;
+  transform-origin: 0 50%;
+  will-change: transform, opacity;
+}
+
+.css-wireframe-backdrop {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(29,78,216,0.3) 0%, transparent 60%);
+  transform: translateZ(-10px);
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   HERO ORB (Matches original WebGL wireframe design)
+   ═══════════════════════════════════════════════════════════════ */
+
+.hero-scene-container {
+  width: 100%;
+  height: 100%;
+  min-height: 400px;
+  position: relative;
+  perspective: 1000px;
+  transform-style: preserve-3d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-aura {
+  position: absolute; top: 50%; left: 50%;
+  width: 600px; height: 600px; margin: -300px 0 0 -300px;
+  background: radial-gradient(circle at 50% 50%, rgba(30,58,138,0.4) 0%, transparent 65%);
+  transform: translateZ(-200px);
+  pointer-events: none;
+}
+
+.hero-ring {
+  position: absolute; top: 50%; left: 50%; border-radius: 50%;
+  transform-style: preserve-3d;
+}
+.hero-ring-1 {
+  width: 320px; height: 320px; margin: -160px 0 0 -160px;
+  border: 3px solid rgba(167, 139, 250, 0.45);
+  box-shadow: 0 0 10px rgba(167,139,250,0.2), inset 0 0 10px rgba(167,139,250,0.2);
+  animation: hero-spinRing1 12s linear infinite;
+}
+.hero-ring-2 {
+  width: 380px; height: 380px; margin: -190px 0 0 -190px;
+  border: 1px solid rgba(34, 211, 238, 0.4);
+  box-shadow: 0 0 8px rgba(34,211,238,0.2);
+  animation: hero-spinRing2 18s linear infinite;
+}
+
+@keyframes hero-spinRing1 {
+  0% { transform: rotateX(72deg) rotateY(15deg) rotateZ(0deg); }
+  100% { transform: rotateX(72deg) rotateY(15deg) rotateZ(360deg); }
+}
+@keyframes hero-spinRing2 {
+  0% { transform: rotateX(65deg) rotateY(-20deg) rotateZ(0deg); }
+  100% { transform: rotateX(65deg) rotateY(-20deg) rotateZ(-360deg); }
+}
+
+.hero-orb-scale-wrapper {
+  position: absolute; top: 50%; left: 50%;
+  width: 0; height: 0;
+  transform-style: preserve-3d;
+  /* Reduced scale range to stop visual flickering */
+  animation: hero-pulseWireframe 4s ease-in-out infinite alternate;
+}
+
+@keyframes hero-pulseWireframe {
+  0% { transform: scale(0.95); }
+  100% { transform: scale(1.05); }
+}
+
+.hero-glow-core {
+  position: absolute; top: 50%; left: 50%;
+  width: 124px; height: 124px; margin: -62px 0 0 -62px; 
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 45%, 
+    rgba(255,255,255,1) 0%, 
+    rgba(103,232,249,0.9) 15%, 
+    rgba(14,165,233,0.7) 40%, 
+    rgba(30,58,138,0.5) 75%, 
+    transparent 100%);
+  box-shadow: 0 0 60px rgba(34,211,238,0.4), 0 0 120px rgba(30,58,138,0.5);
+  transform: translateZ(0); 
+  /* Use opacity-only animation — filter:brightness is extremely expensive! */
+  animation: hero-pulseCoreBrightness 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes hero-pulseCoreBrightness {
+  0% { opacity: 0.85; }
+  100% { opacity: 1; }
+}
+
+.hero-orb-wrapper {
+  position: absolute; top: 0; left: 0;
+  width: 0; height: 0;
+  transform-style: preserve-3d;
+  animation: hero-spinOrb 16s linear infinite;
+}
+@keyframes hero-spinOrb {
+  0% { transform: rotateX(12deg) rotateY(0deg); }
+  100% { transform: rotateX(12deg) rotateY(360deg); }
+}
+
+.hero-particle-orbit {
+  position: absolute; top: 50%; left: 50%;
+  width: 0; height: 0;
+  transform-style: preserve-3d;
+  animation: hero-spinParticleOrbit 15s linear infinite;
+}
+
+@keyframes hero-spinParticleOrbit {
+  0% { transform: rotateX(0deg) rotateY(0deg); }
+  100% { transform: rotateX(0deg) rotateY(360deg); }
+}
+
+.hero-edge {
+  position: absolute; top: 0; left: 0; margin-top: -0.5px;
+  height: 1px;
+  background: rgba(34,211,238,0.9);
+  box-shadow: 0 0 2px rgba(34,211,238,0.5); 
+  transform-origin: 0 50%;
+}
+
+.hero-particle {
+  position: absolute; top: 0; left: 0;
+  width: 4px; height: 4px; margin: -2px 0 0 -2px;
+  background: #a5f3fc; 
+  box-shadow: 0 0 8px #22d3ee;
+  border-radius: 50%;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   BAR CHART
+   ═══════════════════════════════════════════════════════════════ */
+.css-chart {
+  display: flex; align-items: flex-end; justify-content: center;
+  gap: 10px;
+  width: 100%; height: 100%;
+  padding: 24px 28px 12px;
+}
+
+.css-bar {
+  flex: 1;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(to top,
+    rgba(139,92,246,.9)  0%,
+    rgba(103,232,249,.95) 100%);
+  box-shadow: 0 0 10px rgba(103,232,249,.35), 0 0 24px rgba(139,92,246,.3);
+  transform-origin: bottom;
+  transform: scaleY(0); opacity: 0;
+  animation:
+    bar-rise    .7s ease-out forwards,
+    bar-breathe 3s ease-in-out infinite;
+}
+
+/* Staggered delays */
+.css-bar:nth-child(1) { animation-delay: .05s, .9s; }
+.css-bar:nth-child(2) { animation-delay: .15s, 1.3s; }
+.css-bar:nth-child(3) { animation-delay: .25s, 0.6s; }
+.css-bar:nth-child(4) { animation-delay: .35s, 1.8s; }
+.css-bar:nth-child(5) { animation-delay: .45s, 0.3s; }
+.css-bar:nth-child(6) { animation-delay: .55s, 1.0s; }
+.css-bar:nth-child(7) { animation-delay: .65s, 0.7s; }
+
+/* ═══════════════════════════════════════════════════════════════
+   GLOBE (InfrastructureGlobe CSS replacement)
+   ═══════════════════════════════════════════════════════════════ */
+.css-globe {
+  position: relative;
+  width: 100%; height: 100%;
+  display: flex; align-items: center; justify-content: center;
+}
+
+.css-globe-sphere {
+  position: relative;
+  width: min(400px, 85%); aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 35% 30%, rgba(103,232,249,.12) 0%, transparent 55%),
+    radial-gradient(ellipse at 65% 70%, rgba(139,92,246,.08) 0%, transparent 55%);
+  border: 1px solid rgba(103,232,249,.14);
+  box-shadow:
+    inset 0 0 60px rgba(103,232,249,.06),
+    0 0 80px rgba(103,232,249,.08);
+}
+
+/* Wireframe latitude lines (pure CSS circles) */
+.css-globe-lat {
+  position: absolute; border-radius: 50%;
+  border: 1px solid rgba(103,232,249,.1);
+  left: 50%; top: 50%; transform: translate(-50%,-50%);
+}
+
+/* Longitude-like ovals */
+.css-globe-lon {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(103,232,249,.08);
+  left: 50%; top: 50%;
+  transform-origin: center;
+  animation: spin-slow var(--dur, 20s) linear infinite var(--dir, normal);
+}
+
+/* Nodes on the globe */
+.css-globe-node {
+  position: absolute;
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: rgba(103,232,249,.9);
+  box-shadow: 0 0 10px 3px rgba(103,232,249,.6);
+  transform: translate(-50%, -50%);
+}
+.css-globe-node::after {
+  content: '';
+  position: absolute; inset: -4px; border-radius: 50%;
+  border: 1px solid rgba(103,232,249,.4);
+  animation: globe-ping 2.5s ease-in-out infinite var(--ping-delay, 0s);
+}
+
+/* Arc connector lines */
+.css-arc-line {
+  position: absolute;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(103,232,249,.5), transparent);
+  transform-origin: left center;
+  opacity: .6;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   CTA SECTION BACKGROUND
+   ═══════════════════════════════════════════════════════════════ */
+.cta-particles {
+  position: absolute; inset: 0;
+  overflow: hidden; pointer-events: none;
+}
+
+.cta-particle {
+  position: absolute;
+  width: 3px; height: 3px; border-radius: 50%;
+  background: rgba(103,232,249,.7);
+  box-shadow: 0 0 6px 2px rgba(103,232,249,.5);
+  animation: particle 4s ease-in infinite;
+  animation-delay: var(--d, 0s);
+  left: var(--x, 50%);
+  bottom: 0;
+}
+
+.cta-bg-gradient {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 60%, rgba(139,92,246,.18) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 50% at 80% 40%, rgba(103,232,249,.12) 0%, transparent 55%),
+    radial-gradient(ellipse 40% 60% at 50% 80%, rgba(168,85,247,.10) 0%, transparent 50%);
+  animation: pulse-glow 6s ease-in-out infinite alternate;
+}
+
+.cta-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
+  -webkit-mask-image: radial-gradient(ellipse at center, black 20%, transparent 70%);
+}
